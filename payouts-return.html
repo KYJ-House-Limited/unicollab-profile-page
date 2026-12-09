@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Back to UniCollab</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1E2761;--ink:#111;--ink-2:#4a4a4f;--line:#e3e6ef;--paper:#f2f2f7;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;line-height:1.6;}
+.card{max-width:440px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;text-align:center;margin-top:24px;}
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;}
+.brand img{width:32px;height:32px;border-radius:8px;}
+.brand span{font-weight:800;color:var(--navy);}
+h1{font-size:21px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+p{font-size:14.5px;color:var(--ink-2);margin-bottom:22px;}
+a.btn{display:block;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;}
+a.btn:active{background:#15205a;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><img src="unicollab-icon.png" alt=""><span>UniCollab</span></div>
+  <h1 id="h">You're all set</h1>
+  <p id="p">Your payout details have been sent to Stripe. Go back to the UniCollab app to see your Earnings.</p>
+  <a class="btn" href="unicollab://payouts">Back to UniCollab</a>
+</div>
+<script>
+  var again = new URLSearchParams(location.search).get('again');
+  if (again) {
+    document.getElementById('h').textContent = 'Let’s try that again';
+    document.getElementById('p').textContent = 'That set-up link ran out. Go back to the UniCollab app and tap “Set up Get paid” again.';
+  }
+  // Open the app straight away; the button is there if it doesn't.
+  setTimeout(function () { location.href = 'unicollab://payouts'; }, 400);
+</script>
+</body>
+</html>
