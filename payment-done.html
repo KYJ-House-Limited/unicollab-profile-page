@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Payment done</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1E2761;--ink:#111;--ink-2:#4a4a4f;--line:#e3e6ef;--paper:#f2f2f7;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;line-height:1.6;}
+.card{max-width:440px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px;text-align:center;margin-top:24px;}
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;}
+.brand img{width:32px;height:32px;border-radius:8px;}
+.brand span{font-weight:800;color:var(--navy);}
+h1{font-size:21px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+p{font-size:14.5px;color:var(--ink-2);margin-bottom:22px;}
+a.btn{display:block;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;}
+a.btn:active{background:#15205a;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><img src="unicollab-icon.png" alt=""><span>UniCollab</span></div>
+  <h1 id="h">Payment secured</h1>
+  <p id="p">Thank you. Your payment is held safely until you approve the student's work. Go back to the UniCollab app to follow the project.</p>
+  <a class="btn" href="unicollab://payment-done">Back to UniCollab</a>
+</div>
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get('cancelled')) {
+    document.getElementById('h').textContent = 'Payment not made';
+    document.getElementById('p').textContent = 'You haven\u2019t been charged. Go back to the UniCollab app to try again when you\u2019re ready.';
+  }
+  // Open the app straight away; the button is there if it doesn't.
+  setTimeout(function () { location.href = 'unicollab://payment-done'; }, 400);
+</script>
+</body>
+</html>
