@@ -26,12 +26,19 @@ button.secondary{background:var(--navy);}
 .brand{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
 .brand-name{font-size:14px;font-weight:800;color:var(--navy);}
 .hidden{display:none;}
+.brand img{width:28px;height:28px;border-radius:7px;display:block;}
+.done{text-align:center;padding:8px 0 4px;}
+.done .tick{width:64px;height:64px;border-radius:50%;background:#e7f5ee;color:#1a7a50;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;font-weight:800;}
+.done h1{color:#1a7a50;}
+.done ul{text-align:left;font-size:14px;color:var(--ink-2);margin:0 0 20px 20px;}
+.done li{margin-bottom:6px;}
+.step{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
 a{color:var(--navy);}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="brand"><span class="brand-name">UniCollab</span></div>
+  <div class="brand"><img src="unicollab-icon.png" alt=""><span class="brand-name">UniCollab</span></div>
 
   <div id="requestView">
     <h1>Delete your account</h1>
@@ -44,10 +51,24 @@ a{color:var(--navy);}
   </div>
 
   <div id="confirmView" class="hidden">
-    <h1>Confirm account deletion</h1>
-    <p id="confirmIntro">Confirming this will permanently delete your UniCollab account and all associated data immediately. This cannot be undone.</p>
+    <div class="step">Last step</div>
+    <h1>Delete your account?</h1>
+    <p id="confirmIntro">Tap the button below to permanently delete your UniCollab account. Your profile, CV, portfolio, projects, posts, messages, applications and everything else linked to your account will be deleted straight away. This cannot be undone.</p>
     <button id="confirmBtn" class="secondary" onclick="submitConfirm()">Yes, permanently delete my account</button>
     <p id="confirmResult" class="result"></p>
+  </div>
+
+  <div id="doneView" class="hidden done">
+    <div class="tick">&#10003;</div>
+    <h1>Your account is deleted</h1>
+    <p>Your UniCollab account has been permanently deleted. We're sorry to see you go.</p>
+    <ul>
+      <li>Your profile and everything linked to it have been removed.</li>
+      <li>You'll be signed out of the UniCollab app.</li>
+      <li>You can delete the UniCollab app from your phone.</li>
+      <li>You're welcome back any time: you can create a new account with the same email address.</li>
+    </ul>
+    <p>Questions? Email <a href="mailto:support@unicollab.co.uk">support@unicollab.co.uk</a>.</p>
   </div>
 </div>
 
@@ -101,8 +122,8 @@ async function submitConfirm() {
     });
     const data = await resp.json();
     if (data.success) {
-      document.getElementById('confirmIntro').textContent = 'Your account and all associated data have been permanently deleted.';
-      btn.classList.add('hidden');
+      document.getElementById('confirmView').classList.add('hidden');
+      document.getElementById('doneView').classList.remove('hidden');
     } else {
       result.textContent = data.error || 'Something went wrong.';
       btn.disabled = false;
