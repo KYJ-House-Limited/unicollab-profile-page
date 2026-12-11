@@ -118,10 +118,10 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
     </div>
 
     <h2>Pay as you go</h2>
-    <p class="small" style="margin:-6px 0 12px">For extra job listings without changing your plan. Each listing runs for 30 days.</p>
+    <p class="small" style="margin:-6px 0 12px">For extra job listings without changing your plan. Each listing stays live for 30 days, and unused listings don't expire.</p>
     <div class="payg">
-      <div class="card"><div class="name">1 extra listing</div><div class="price">£14.99</div><button class="btn ghost" data-item="listing1">Buy 1 listing</button></div>
-      <div class="card"><div class="name">5 listing credits</div><div class="price">£59.99 <small>£12 each</small></div><button class="btn ghost" data-item="listing5">Buy 5 listings</button></div>
+      <div class="card"><div class="name">1 extra listing</div><div class="price">£59</div><button class="btn ghost" data-item="listing1">Buy 1 listing</button></div>
+      <div class="card"><div class="name">5 extra listings</div><div class="price">£249 <small>£49.80 each</small></div><button class="btn ghost" data-item="listing5">Buy 5 listings</button></div>
     </div>
 
     <div class="foot">
@@ -141,10 +141,11 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
   var interval = 'month';
   var data = null;
   var FEATURES = {
-    startup: ['5 live job listings', '50 student contacts a month', '8% fee on freelance work (instead of 15%)'],
-    growth: ['15 live job listings', '200 student contacts a month', '7% fee on freelance work'],
-    business: ['40 live job listings', '500 student contacts a month', '6% fee on freelance work']
+    startup: ['3 live job listings', '30 new student contacts a month', '10% fee on freelance projects (instead of 15%)'],
+    growth: ['8 live job listings', '100 new student contacts a month', '8% fee on freelance projects'],
+    business: ['20 live job listings', '300 new student contacts a month', '6% fee on freelance projects']
   };
+  var NAMES = { free: 'Free', startup: 'Starter', growth: 'Growth', business: 'Scale' };
   function el(id) { return document.getElementById(id); }
   function money(p) { return '£' + (p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0 }); }
   function day(d) { return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
@@ -156,7 +157,7 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
   function render() {
     var cap = function (s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; };
     el('title').textContent = (data.subscribed ? 'Plans for ' : 'Choose a plan for ') + data.company;
-    el('curPlan').textContent = cap(data.plan);
+    el('curPlan').textContent = NAMES[data.plan] || cap(data.plan);
     el('curNote').textContent = data.subscribed
       ? (data.cancelAtPeriodEnd ? '· ends ' + day(data.renewsAt) : '· renews ' + day(data.renewsAt) + (data.interval === 'year' ? ' (yearly)' : ' (monthly)'))
       : (data.plan !== 'free' && data.planEndsAt ? '· free until ' + day(data.planEndsAt) : '');
@@ -191,7 +192,7 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
   }
   function showSuccess(tries) {
     tries = tries || 0;
-    var cap = function (x) { return x ? x[0].toUpperCase() + x.slice(1) : ''; };
+    var cap = function (x) { return NAMES[x] || (x ? x[0].toUpperCase() + x.slice(1) : ''); };
     var switched = !!q.get('switched');
     el('sTitle').textContent = switched ? 'Your plan has been changed' : 'Payment successful';
     el('sLead').textContent = 'Thank you, ' + data.company + '.' + (data.subscribed ? ' Your ' + cap(data.plan) + ' plan is now active.' : ' Your payment went through.');
