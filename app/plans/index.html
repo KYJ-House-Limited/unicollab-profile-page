@@ -82,11 +82,7 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
     <h1 id="sTitle">Payment successful</h1>
     <p class="lead" id="sLead">Thank you. Your plan is now active.</p>
     <div class="facts" id="sFacts"></div>
-    <div class="next">
-      <div>Your plan is switched on in the UniCollab app. If it isn't showing yet, close and reopen the app.</div>
-      <div>Your receipt and invoice (PDF) are on their way to your email.</div>
-      <div>Change your plan, update your card or cancel at any time with Manage subscription.</div>
-    </div>
+    <div class="next" id="sNext"></div>
     <div class="links">
       <button id="sManage" class="btn ghost" type="button">Manage subscription</button>
       <button id="sPlans" class="btn" type="button">See all plans</button>
@@ -194,17 +190,34 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
     tries = tries || 0;
     var cap = function (x) { return NAMES[x] || (x ? x[0].toUpperCase() + x.slice(1) : ''); };
     var switched = !!q.get('switched');
+    var bought = q.get('bought'); // extra listings, not a plan
+    var nBought = bought === 'listing5' ? 5 : bought === 'listing1' ? 1 : 0;
+    var esc = function (x) { return String(x).replace(/</g, '&lt;'); };
     el('sTitle').textContent = switched ? 'Your plan has been changed' : 'Payment successful';
-    el('sLead').textContent = 'Thank you, ' + data.company + '.' + (data.subscribed ? ' Your ' + cap(data.plan) + ' plan is now active.' : ' Your payment went through.');
-    var facts = [['Plan', data.subscribed ? cap(data.plan) + (data.interval === 'year' ? ' (yearly)' : ' (monthly)') : 'Updating…']];
-    if (data.subscribed && data.renewsAt) facts.push([data.cancelAtPeriodEnd ? 'Ends on' : 'Next payment', day(data.renewsAt)]);
-    facts.push(['Company', data.company]);
-    el('sFacts').innerHTML = facts.map(function (f) { return '<div class="fact"><div class="small">' + f[0] + '</div><b>' + f[1].replace(/</g, '&lt;') + '</b></div>'; }).join('');
+    var facts, next;
+    if (nBought) {
+      el('sLead').textContent = 'Thank you, ' + data.company + '. ' + (nBought === 1 ? '1 extra listing has' : '5 extra listings have') + ' been added to your account.';
+      facts = [['You bought', nBought === 1 ? '1 extra listing' : '5 extra listings'], ['Extra listings ready to use', String(data.credits || 0)], ['Company', data.company]];
+      next = ['Post a new listing in the UniCollab app and it uses one of your extra listings automatically.',
+              'Each listing stays live for 30 days. Unused extra listings don\'t expire.',
+              'Your receipt and invoice (PDF) are on their way to your email.'];
+    } else {
+      el('sLead').textContent = 'Thank you, ' + data.company + '.' + (data.subscribed ? ' Your ' + cap(data.plan) + ' plan is now active.' : ' Your payment went through.');
+      facts = [['Plan', data.subscribed ? cap(data.plan) + (data.interval === 'year' ? ' (yearly)' : ' (monthly)') : 'Updating…']];
+      if (data.subscribed && data.renewsAt) facts.push([data.cancelAtPeriodEnd ? 'Ends on' : 'Next payment', day(data.renewsAt)]);
+      facts.push(['Company', data.company]);
+      next = ['Your plan is switched on in the UniCollab app. If it isn\'t showing yet, close and reopen the app.',
+              'Your receipt and invoice (PDF) are on their way to your email.',
+              'Change your plan, update your card or cancel at any time with Manage subscription.'];
+    }
+    el('sNext').innerHTML = next.map(function (n) { return '<div>' + esc(n) + '</div>'; }).join('');
+    el('sManage').hidden = !data.subscribed;
+    el('sFacts').innerHTML = facts.map(function (f) { return '<div class="fact"><div class="small">' + f[0] + '</div><b>' + esc(f[1]) + '</b></div>'; }).join('');
     el('successView').hidden = false; el('app').hidden = true;
     el('testBar').hidden = true;
     // The plan can take a few seconds to switch on: check again.
     // After a change, Stripe tells us within seconds: refresh a few times so the new plan shows.
-    if ((!data.subscribed || switched) && tries < 4) setTimeout(function () { api({ action: 'page' }).then(function (r) { if (r.success) { data = r; render(); showSuccess(tries + 1); } }); }, 2500);
+    if ((!data.subscribed || switched || nBought) && tries < 4) setTimeout(function () { api({ action: 'page' }).then(function (r) { if (r.success) { data = r; render(); showSuccess(tries + 1); } }); }, 2500);
   }
   el('sPlans').onclick = function () { el('successView').hidden = true; el('app').hidden = false; history.replaceState(null, '', '?t=' + encodeURIComponent(t)); };
   el('sManage').onclick = function () { go({ action: 'portal' }, el('sManage')); };
