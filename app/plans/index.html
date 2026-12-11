@@ -231,6 +231,29 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
   });
   el('manage').onclick = function () { go({ action: 'portal' }, el('manage')); };
   var justPaid = !!(q.get('done') || q.get('switched'));
+  // Unsubscribe from emails about plans and offers (link at the bottom of those emails).
+  if (q.get('unsubscribe')) {
+    var unsub = function (action) {
+      el('loading').hidden = false; el('loading').textContent = 'One moment…';
+      el('successView').hidden = true;
+      fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ action: action, u: q.get('u'), s: q.get('s') }) })
+        .then(function (r) { return r.json(); }).then(function (r) {
+          el('loading').hidden = true;
+          if (!r.success) { var x = el('expired'); x.textContent = r.message || 'Something went wrong. Email support@unicollab.co.uk.'; x.hidden = false; return; }
+          el('sTitle').textContent = r.subscribed ? 'You\'re subscribed again' : 'You\'re unsubscribed';
+          el('sLead').textContent = r.subscribed ? 'We\'ll email you about our plans and offers again.' : 'We won\'t email you about our plans and offers any more.';
+          el('sFacts').innerHTML = '';
+          el('sNext').innerHTML = '<div>You\'ll still get emails you need: receipts, invoices and messages about your payments and account.</div><div>Questions? Email support@unicollab.co.uk.</div>';
+          el('sManage').hidden = true;
+          el('sPlans').textContent = r.subscribed ? 'Unsubscribe' : 'Changed your mind? Subscribe again';
+          el('sPlans').onclick = function () { unsub(r.subscribed ? 'unsubscribe' : 'resubscribe'); };
+          el('successView').hidden = false;
+          document.querySelector('.tick').textContent = '✓';
+        }).catch(function () { el('loading').textContent = 'Couldn\'t connect. Check your connection and refresh.'; });
+    };
+    unsub('unsubscribe');
+    return;
+  }
   if (!t) { el('loading').hidden = true; var x = el('expired'); x.textContent = 'Open this page from the link in your UniCollab email.'; x.hidden = false; return; }
   api({ action: 'page' }).then(function (r) {
     el('loading').hidden = true;
