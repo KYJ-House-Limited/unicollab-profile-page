@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>UniCollab plans</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +31,9 @@ h1{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.4px;text-wrap
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .card.pop{border:2px solid var(--navy)}
+.card.mine{border:2px solid var(--green);background:#f6fbf8}
+.badge.mine{background:#e7f6ec;color:var(--green)}
+.btn.current{background:#e7f6ec;color:var(--green);cursor:default}
 .badge{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:var(--icy);color:var(--navy);border-radius:999px;padding:3px 9px}
 .name{font-size:19px;font-weight:800}
 .price{font-size:32px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
@@ -63,7 +67,8 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
     <div id="testBar" class="test" hidden>Test mode: use card 4242 4242 4242 4242, any future date, any CVC. No real money is taken.</div>
     <h1 id="title">Choose a plan</h1>
     <p class="lead">Post more listings and contact more students. Pay securely by card, Apple Pay or Google Pay, with an invoice in your company's name. Change or cancel at any time.</p>
-    <div id="done" class="notice ok" hidden>Thank you, your payment went through. Your plan updates in the UniCollab app within a minute.</div>
+    <div id="done" class="notice ok" hidden>Thank you, your payment went through. Your plan updates in the UniCollab app within a minute, and your receipt is on its way by email.</div>
+    <div id="switched" class="notice ok" hidden>Your plan has been changed. It updates in the UniCollab app within a minute, and we'll email you a receipt.</div>
     <div id="error" class="notice err" hidden></div>
 
     <div class="current">
@@ -120,23 +125,29 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
   function showErr(m) { var e = el('error'); e.textContent = m; e.hidden = !m; }
   function render() {
     var cap = function (s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; };
-    el('title').textContent = 'Choose a plan for ' + data.company;
+    el('title').textContent = (data.subscribed ? 'Plans for ' : 'Choose a plan for ') + data.company;
     el('curPlan').textContent = cap(data.plan);
     el('curNote').textContent = data.subscribed
       ? (data.cancelAtPeriodEnd ? '· ends ' + day(data.renewsAt) : '· renews ' + day(data.renewsAt) + (data.interval === 'year' ? ' (yearly)' : ' (monthly)'))
       : (data.plan !== 'free' && data.planEndsAt ? '· free until ' + day(data.planEndsAt) : '');
     el('manage').hidden = !data.subscribed;
-    el('choose').hidden = !!data.subscribed;
     el('testBar').hidden = !!data.live;
     var html = '';
     ['startup', 'growth', 'business'].forEach(function (id) {
       var p = data.plans[id], amt = p[interval];
-      html += '<div class="card' + (id === 'growth' ? ' pop' : '') + '">' + (id === 'growth' ? '<div class="badge">Most popular</div>' : '') +
+      var mine = data.subscribed && data.plan === id && (data.interval || 'month') === interval;
+      var samePlanOtherInterval = data.subscribed && data.plan === id && !mine;
+      var label = !data.subscribed ? 'Choose ' + p.name
+        : mine ? '✓ Your current plan'
+        : samePlanOtherInterval ? (interval === 'year' ? 'Switch to yearly' : 'Switch to monthly')
+        : 'Switch to ' + p.name;
+      html += '<div class="card' + (mine ? ' mine' : id === 'growth' ? ' pop' : '') + '">' + (mine ? '<div class="badge mine">Your plan</div>' : id === 'growth' ? '<div class="badge">Most popular</div>' : '') +
         '<div class="name">' + p.name + '</div>' +
         '<div class="price">' + money(amt) + ' <small>/ ' + (interval === 'year' ? 'year' : 'month') + '</small></div>' +
         (interval === 'year' ? '<div class="small">That’s ' + money(Math.round(amt / 12)) + ' a month</div>' : '') +
         '<ul>' + FEATURES[id].map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
-        '<button class="btn" data-plan="' + id + '">Choose ' + p.name + '</button></div>';
+        (mine ? '<button class="btn current" type="button" disabled>' + label + '</button></div>'
+              : '<button class="btn' + (data.subscribed ? ' ghost' : '') + '" data-plan="' + id + '">' + label + '</button></div>');
     });
     el('plans').innerHTML = html;
   }
@@ -153,16 +164,18 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-plan],button[data-item]');
     if (!b) return;
-    if (b.dataset.plan) go({ action: 'checkout', plan: b.dataset.plan, interval: interval }, b);
+    if (b.dataset.plan) go({ action: data && data.subscribed ? 'switch' : 'checkout', plan: b.dataset.plan, interval: interval }, b);
     else go({ action: 'checkout', item: b.dataset.item }, b);
   });
   el('manage').onclick = function () { go({ action: 'portal' }, el('manage')); };
   if (q.get('done')) el('done').hidden = false;
+  if (q.get('switched')) el('switched').hidden = false;
   if (!t) { el('loading').hidden = true; var x = el('expired'); x.textContent = 'Open this page from the link in your UniCollab email.'; x.hidden = false; return; }
   api({ action: 'page' }).then(function (r) {
     el('loading').hidden = true;
     if (!r.success) { var x = el('expired'); x.textContent = r.message || 'This link has expired.'; x.hidden = false; return; }
-    data = r; el('app').hidden = false; render();
+    data = r; if (r.subscribed && r.interval === 'year') { interval = 'year'; el('yBtn').className = 'on'; el('mBtn').className = ''; }
+    el('app').hidden = false; render();
   }).catch(function () { el('loading').textContent = 'Couldn’t load your plans. Check your connection and refresh.'; });
 })();
 </script>
