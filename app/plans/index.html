@@ -16,8 +16,7 @@
 body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;padding:28px 16px 60px}
 .wrap{max-width:980px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.top img{width:34px;height:34px;border-radius:9px}
-.top span{font-weight:800;font-size:17px;color:var(--navy)}
+.top img{height:44px;width:auto;display:block}
 .test{background:var(--navy);color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:8px 12px;margin-bottom:16px;text-align:center}
 h1{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.4px;text-wrap:balance}
 .lead{color:var(--ink-2);margin-top:6px;max-width:62ch}
@@ -54,14 +53,42 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
 .foot{margin-top:34px;font-size:12.5px;color:var(--ink-3);display:grid;gap:6px;max-width:70ch}
 .foot a{color:var(--navy)}
 .center{text-align:center;padding:60px 0;color:var(--ink-2)}
+.success{background:#fff;border:1px solid var(--line);border-radius:20px;padding:32px 24px;text-align:center;margin:8px 0 24px}
+.tick{width:64px;height:64px;border-radius:50%;background:#e7f6ec;color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:34px;font-weight:800}
+.success h1{margin-bottom:6px}
+.success .lead{margin:0 auto}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0 8px;text-align:left}
+.fact{background:var(--paper);border-radius:14px;padding:12px 14px}
+.fact .small{font-size:12px}
+.fact b{display:block;font-size:15px;font-weight:800;margin-top:2px}
+.next{display:grid;gap:8px;text-align:left;margin:18px auto 0;max-width:460px;font-size:14px;color:var(--ink-2)}
+.next div::before{content:"✓";color:var(--green);font-weight:800;margin-right:8px}
+.links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.links .btn{width:auto;padding:12px 20px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><img src="/unicollab-icon.png" alt=""><span>UniCollab</span></div>
+  <div class="top"><img src="/app/plans/unicollab-logo.png" alt="UniCollab"></div>
   <div id="loading" class="center">Loading your plans…</div>
   <div id="expired" class="notice err" hidden></div>
+
+  <section id="successView" class="success" hidden>
+    <div class="tick">✓</div>
+    <h1 id="sTitle">Payment successful</h1>
+    <p class="lead" id="sLead">Thank you. Your plan is now active.</p>
+    <div class="facts" id="sFacts"></div>
+    <div class="next">
+      <div>Your plan is switched on in the UniCollab app. If it isn't showing yet, close and reopen the app.</div>
+      <div>Your receipt and invoice (PDF) are on their way to your email.</div>
+      <div>Change your plan, update your card or cancel at any time with Manage subscription.</div>
+    </div>
+    <div class="links">
+      <button id="sManage" class="btn ghost" type="button">Manage subscription</button>
+      <button id="sPlans" class="btn" type="button">See all plans</button>
+    </div>
+  </section>
 
   <main id="app" hidden>
     <div id="testBar" class="test" hidden>Test mode: use card 4242 4242 4242 4242, any future date, any CVC. No real money is taken.</div>
@@ -159,6 +186,23 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
       btn.disabled = false; btn.textContent = label; showErr(r.message || 'Something went wrong. Please try again.');
     }).catch(function () { btn.disabled = false; btn.textContent = label; showErr('Something went wrong. Check your connection and try again.'); });
   }
+  function showSuccess(tries) {
+    tries = tries || 0;
+    var cap = function (x) { return x ? x[0].toUpperCase() + x.slice(1) : ''; };
+    var switched = !!q.get('switched');
+    el('sTitle').textContent = switched ? 'Your plan has been changed' : 'Payment successful';
+    el('sLead').textContent = 'Thank you, ' + data.company + '.' + (data.subscribed ? ' Your ' + cap(data.plan) + ' plan is now active.' : ' Your payment went through.');
+    var facts = [['Plan', data.subscribed ? cap(data.plan) + (data.interval === 'year' ? ' (yearly)' : ' (monthly)') : 'Updating…']];
+    if (data.subscribed && data.renewsAt) facts.push([data.cancelAtPeriodEnd ? 'Ends on' : 'Next payment', day(data.renewsAt)]);
+    facts.push(['Company', data.company]);
+    el('sFacts').innerHTML = facts.map(function (f) { return '<div class="fact"><div class="small">' + f[0] + '</div><b>' + f[1].replace(/</g, '&lt;') + '</b></div>'; }).join('');
+    el('successView').hidden = false; el('app').hidden = true;
+    el('testBar').hidden = true;
+    // The plan can take a few seconds to switch on: check again.
+    if (!data.subscribed && tries < 6) setTimeout(function () { api({ action: 'page' }).then(function (r) { if (r.success) { data = r; render(); showSuccess(tries + 1); } }); }, 2500);
+  }
+  el('sPlans').onclick = function () { el('successView').hidden = true; el('app').hidden = false; history.replaceState(null, '', '?t=' + encodeURIComponent(t)); };
+  el('sManage').onclick = function () { go({ action: 'portal' }, el('sManage')); };
   el('mBtn').onclick = function () { interval = 'month'; el('mBtn').className = 'on'; el('yBtn').className = ''; render(); };
   el('yBtn').onclick = function () { interval = 'year'; el('yBtn').className = 'on'; el('mBtn').className = ''; render(); };
   document.addEventListener('click', function (e) {
@@ -168,14 +212,14 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
     else go({ action: 'checkout', item: b.dataset.item }, b);
   });
   el('manage').onclick = function () { go({ action: 'portal' }, el('manage')); };
-  if (q.get('done')) el('done').hidden = false;
-  if (q.get('switched')) el('switched').hidden = false;
+  var justPaid = !!(q.get('done') || q.get('switched'));
   if (!t) { el('loading').hidden = true; var x = el('expired'); x.textContent = 'Open this page from the link in your UniCollab email.'; x.hidden = false; return; }
   api({ action: 'page' }).then(function (r) {
     el('loading').hidden = true;
     if (!r.success) { var x = el('expired'); x.textContent = r.message || 'This link has expired.'; x.hidden = false; return; }
     data = r; if (r.subscribed && r.interval === 'year') { interval = 'year'; el('yBtn').className = 'on'; el('mBtn').className = ''; }
-    el('app').hidden = false; render();
+    render();
+    if (justPaid) showSuccess(); else el('app').hidden = false;
   }).catch(function () { el('loading').textContent = 'Couldn’t load your plans. Check your connection and refresh.'; });
 })();
 </script>
