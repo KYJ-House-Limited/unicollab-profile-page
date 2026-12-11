@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>UniCollab plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1E2761;--navy-2:#15205a;--icy:#B8D4F8;--ink:#111;--ink-2:#4a4a4f;--ink-3:#8a8a96;--line:#e3e6ef;--paper:#f2f2f7;--green:#1a7a50;--amber:#a06a00;--red:#c0334e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55;padding:28px 16px 60px}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.top img{width:34px;height:34px;border-radius:9px}
+.top span{font-weight:800;font-size:17px;color:var(--navy)}
+.test{background:var(--navy);color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:8px 12px;margin-bottom:16px;text-align:center}
+h1{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.4px;text-wrap:balance}
+.lead{color:var(--ink-2);margin-top:6px;max-width:62ch}
+.current{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:20px 0;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.current b{font-weight:800}
+.small{font-size:13px;color:var(--ink-3)}
+.toggle{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:6px 0 16px}
+.toggle button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;color:var(--ink-2);cursor:pointer}
+.toggle button.on{background:var(--navy);color:#fff}
+.save{color:var(--green);font-size:12px;font-weight:800;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.pop{border:2px solid var(--navy)}
+.badge{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:var(--icy);color:var(--navy);border-radius:999px;padding:3px 9px}
+.name{font-size:19px;font-weight:800}
+.price{font-size:32px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.price small{font-size:14px;font-weight:600;color:var(--ink-3)}
+ul{list-style:none;display:grid;gap:7px;font-size:14px;color:var(--ink-2)}
+ul li::before{content:"✓";color:var(--green);font-weight:800;margin-right:8px}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--navy);color:#fff;margin-top:auto}
+.btn:hover{background:var(--navy-2)}
+.btn:active{background:#0e1648}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:#f6f7fb}
+.btn[disabled]{opacity:.5;cursor:default}
+h2{font-size:19px;font-weight:800;margin:32px 0 12px}
+.payg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.notice{border-radius:14px;padding:14px 16px;margin:16px 0;font-weight:600}
+.notice.ok{background:#e7f6ec;color:var(--green)}
+.notice.err{background:#fdeaea;color:var(--red)}
+.foot{margin-top:34px;font-size:12.5px;color:var(--ink-3);display:grid;gap:6px;max-width:70ch}
+.foot a{color:var(--navy)}
+.center{text-align:center;padding:60px 0;color:var(--ink-2)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="/unicollab-icon.png" alt=""><span>UniCollab</span></div>
+  <div id="loading" class="center">Loading your plans…</div>
+  <div id="expired" class="notice err" hidden></div>
+
+  <main id="app" hidden>
+    <div id="testBar" class="test" hidden>Test mode: use card 4242 4242 4242 4242, any future date, any CVC. No real money is taken.</div>
+    <h1 id="title">Choose a plan</h1>
+    <p class="lead">Post more listings and contact more students. Pay securely by card, Apple Pay or Google Pay, with an invoice in your company's name. Change or cancel at any time.</p>
+    <div id="done" class="notice ok" hidden>Thank you, your payment went through. Your plan updates in the UniCollab app within a minute.</div>
+    <div id="error" class="notice err" hidden></div>
+
+    <div class="current">
+      <div>
+        <div class="small">Current plan</div>
+        <div><b id="curPlan">Free</b> <span id="curNote" class="small"></span></div>
+      </div>
+      <button id="manage" class="btn ghost" style="width:auto;padding:11px 18px" hidden>Manage subscription</button>
+    </div>
+
+    <div id="choose">
+      <div class="toggle" role="tablist">
+        <button id="mBtn" class="on" type="button">Monthly</button>
+        <button id="yBtn" type="button">Yearly <span class="save">2 months free</span></button>
+      </div>
+      <div class="grid" id="plans"></div>
+    </div>
+
+    <h2>Pay as you go</h2>
+    <p class="small" style="margin:-6px 0 12px">For extra job listings without changing your plan. Each listing runs for 30 days.</p>
+    <div class="payg">
+      <div class="card"><div class="name">1 extra listing</div><div class="price">£14.99</div><button class="btn ghost" data-item="listing1">Buy 1 listing</button></div>
+      <div class="card"><div class="name">5 listing credits</div><div class="price">£59.99 <small>£12 each</small></div><button class="btn ghost" data-item="listing5">Buy 5 listings</button></div>
+    </div>
+
+    <div class="foot">
+      <div>This page is only for UniCollab plan payments. Prices exclude VAT; KYJ House Limited is not VAT-registered yet, so no VAT is added.</div>
+      <div>Payments are handled securely by Stripe. Plans renew automatically until you cancel, and you keep your plan until the end of the period you've paid for.</div>
+      <div><a href="https://unicollab.co.uk/terms/">Terms of Service</a> · <a href="https://unicollab.co.uk/privacy/">Privacy policy</a> · Questions? Email <a href="mailto:support@unicollab.co.uk">support@unicollab.co.uk</a></div>
+      <div>KYJ House Limited, trading as UniCollab. Registered in England and Wales, company number 17523803.</div>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  var FN = 'https://vqkhzpydmltzwtanvrkp.supabase.co/functions/v1/plans-billing';
+  var KEY = 'sb_publishable_Y1y9fqEQclJAnxCLanPMBA_b0Yk9pT7';
+  var q = new URLSearchParams(location.search);
+  var t = q.get('t') || '';
+  var interval = 'month';
+  var data = null;
+  var FEATURES = {
+    startup: ['5 live job listings', '50 student contacts a month', '8% fee on freelance work (instead of 15%)'],
+    growth: ['15 live job listings', '200 student contacts a month', '7% fee on freelance work'],
+    business: ['40 live job listings', '500 student contacts a month', '6% fee on freelance work']
+  };
+  function el(id) { return document.getElementById(id); }
+  function money(p) { return '£' + (p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0 }); }
+  function day(d) { return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function api(body) {
+    return fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(Object.assign({ t: t }, body)) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); });
+  }
+  function showErr(m) { var e = el('error'); e.textContent = m; e.hidden = !m; }
+  function render() {
+    var cap = function (s) { return s ? s[0].toUpperCase() + s.slice(1) : ''; };
+    el('title').textContent = 'Choose a plan for ' + data.company;
+    el('curPlan').textContent = cap(data.plan);
+    el('curNote').textContent = data.subscribed
+      ? (data.cancelAtPeriodEnd ? '· ends ' + day(data.renewsAt) : '· renews ' + day(data.renewsAt) + (data.interval === 'year' ? ' (yearly)' : ' (monthly)'))
+      : (data.plan !== 'free' && data.planEndsAt ? '· free until ' + day(data.planEndsAt) : '');
+    el('manage').hidden = !data.subscribed;
+    el('choose').hidden = !!data.subscribed;
+    el('testBar').hidden = !!data.live;
+    var html = '';
+    ['startup', 'growth', 'business'].forEach(function (id) {
+      var p = data.plans[id], amt = p[interval];
+      html += '<div class="card' + (id === 'growth' ? ' pop' : '') + '">' + (id === 'growth' ? '<div class="badge">Most popular</div>' : '') +
+        '<div class="name">' + p.name + '</div>' +
+        '<div class="price">' + money(amt) + ' <small>/ ' + (interval === 'year' ? 'year' : 'month') + '</small></div>' +
+        (interval === 'year' ? '<div class="small">That’s ' + money(Math.round(amt / 12)) + ' a month</div>' : '') +
+        '<ul>' + FEATURES[id].map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
+        '<button class="btn" data-plan="' + id + '">Choose ' + p.name + '</button></div>';
+    });
+    el('plans').innerHTML = html;
+  }
+  function go(body, btn) {
+    showErr('');
+    var label = btn.textContent; btn.disabled = true; btn.textContent = 'Opening secure checkout…';
+    api(body).then(function (r) {
+      if (r.url) { location.href = r.url; return; }
+      btn.disabled = false; btn.textContent = label; showErr(r.message || 'Something went wrong. Please try again.');
+    }).catch(function () { btn.disabled = false; btn.textContent = label; showErr('Something went wrong. Check your connection and try again.'); });
+  }
+  el('mBtn').onclick = function () { interval = 'month'; el('mBtn').className = 'on'; el('yBtn').className = ''; render(); };
+  el('yBtn').onclick = function () { interval = 'year'; el('yBtn').className = 'on'; el('mBtn').className = ''; render(); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-plan],button[data-item]');
+    if (!b) return;
+    if (b.dataset.plan) go({ action: 'checkout', plan: b.dataset.plan, interval: interval }, b);
+    else go({ action: 'checkout', item: b.dataset.item }, b);
+  });
+  el('manage').onclick = function () { go({ action: 'portal' }, el('manage')); };
+  if (q.get('done')) el('done').hidden = false;
+  if (!t) { el('loading').hidden = true; var x = el('expired'); x.textContent = 'Open this page from the link in your UniCollab email.'; x.hidden = false; return; }
+  api({ action: 'page' }).then(function (r) {
+    el('loading').hidden = true;
+    if (!r.success) { var x = el('expired'); x.textContent = r.message || 'This link has expired.'; x.hidden = false; return; }
+    data = r; el('app').hidden = false; render();
+  }).catch(function () { el('loading').textContent = 'Couldn’t load your plans. Check your connection and refresh.'; });
+})();
+</script>
+</body>
+</html>
