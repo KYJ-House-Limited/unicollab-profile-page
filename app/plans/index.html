@@ -241,9 +241,9 @@ h2{font-size:19px;font-weight:800;margin:32px 0 12px}
           el('loading').hidden = true;
           if (!r.success) { var x = el('expired'); x.textContent = r.message || 'Something went wrong. Email support@unicollab.co.uk.'; x.hidden = false; return; }
           el('sTitle').textContent = r.subscribed ? 'You\'re subscribed again' : 'You\'re unsubscribed';
-          el('sLead').textContent = r.subscribed ? 'We\'ll email you about our plans and offers again.' : 'We won\'t email you about our plans and offers any more.';
+          el('sLead').textContent = r.subscribed ? 'We\'ll email you offers and promotions again.' : 'We won\'t email you offers and promotions any more.';
           el('sFacts').innerHTML = '';
-          el('sNext').innerHTML = '<div>You\'ll still get emails you need: receipts, invoices and messages about your payments and account.</div><div>Questions? Email support@unicollab.co.uk.</div>';
+          el('sNext').innerHTML = '<div>You\'ll still get emails about your account and plan (for example when you reach your plan\'s limits or a free plan is ending), plus receipts and invoices.</div><div>Questions? Email support@unicollab.co.uk.</div>';
           el('sManage').hidden = true;
           el('sPlans').textContent = r.subscribed ? 'Unsubscribe' : 'Changed your mind? Subscribe again';
           el('sPlans').onclick = function () { unsub(r.subscribed ? 'unsubscribe' : 'resubscribe'); };
