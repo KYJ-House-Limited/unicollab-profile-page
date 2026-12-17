@@ -35,7 +35,19 @@ a.btn:active{background:#15205a;}
     document.getElementById('p').textContent = 'You haven\u2019t been charged. Go back to the UniCollab app to try again when you\u2019re ready.';
   }
   // Open the app straight away; the button is there if it doesn't.
-  setTimeout(function () { location.href = 'unicollab://payment-done'; }, 400);
+  // On a computer (the UniCollab dashboard) there is no app to open: go back to
+  // the dashboard instead, or close this tab if the dashboard opened it.
+  var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (phone) {
+    setTimeout(function () { location.href = 'unicollab://payment-done'; }, 400);
+  } else {
+    var b = document.querySelector('a.btn');
+    b.textContent = 'Back to your dashboard';
+    b.href = '/dashboard-business/';
+    b.addEventListener('click', function (e) { if (window.opener) { e.preventDefault(); window.close(); } });
+    var t = document.getElementById('p');
+    if (t) t.textContent = t.textContent.replace('UniCollab app', 'UniCollab dashboard');
+  }
 </script>
 </body>
 </html>
