@@ -430,7 +430,7 @@ a.menu-item{display:block;text-decoration:none;box-sizing:border-box;}
               var detailRows = [];
               if (proj.brief) detailRows.push(['Brief', proj.brief]);
               if (proj.contribution) detailRows.push(['My contribution', proj.contribution]);
-              if (proj.collaborators && proj.collaborators.length) detailRows.push(['Collaborators', proj.collaborators.join(' · ')]);
+              if (proj.collaborators && proj.collaborators.length) detailRows.push(['Collaborators', proj.collaborators.filter(function (n, i, all) { return all.indexOf(n) === i; }).join(' · ')]);
               if (proj.skills && proj.skills.length) detailRows.push(['Skills used', proj.skills.join(' · ')]);
               var gridHtml = detailRows.length
                 ? '<dl class="p-grid">' + detailRows.map(function (row) {
